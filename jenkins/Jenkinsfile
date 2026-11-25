@@ -41,8 +41,8 @@ pipeline {
         stage('AI service checks') {
             steps {
                 dir('ai-service') {
-                    bat 'python -m compileall app'
-                }
+        			bat '"C:/Users/SHARMILA/AppData/Local/Programs/Python/Python314/python.exe" -m compileall app'
+                                    }
             }
         }
 
