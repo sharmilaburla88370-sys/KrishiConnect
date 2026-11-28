@@ -1,72 +1,19 @@
-
 pipeline {
-    agent any
-
-    environment {
-        IMAGE_TAG = "${BUILD_NUMBER}"
-    }
-
-    stages {
-        stage('Checkout') {
-            steps {
-                checkout scm
-            }
-        }
-
-        stage('Backend tests') {
-            steps {
-                dir('backend') {
-                    bat 'mvn -B clean test'
-                }
-            }
-        }
-
-        stage('Backend package') {
-            steps {
-                dir('backend') {
-                    bat 'mvn -B package -DskipTests'
-                }
-            }
-        }
-
-        stage('Frontend build') {
-            steps {
-                dir('frontend') {
-                    bat 'npm ci'
-                    bat 'npm run build'
-                }
-            }
-        }
-
-        stage('AI service checks') {
-            steps {
-                dir('ai-service') {
-        			bat '"C:/Users/SHARMILA/AppData/Local/Programs/Python/Python314/python.exe" -m compileall app'
-                                    }
-            }
-        }
-
-        stage('Docker build') {
-            steps {
-                bat 'docker build -t krishiconnect-backend:%BUILD_NUMBER% ./backend'
-                bat 'docker build -t krishiconnect-frontend:%BUILD_NUMBER% ./frontend'
-                bat 'docker build -t krishiconnect-ai:%BUILD_NUMBER% ./ai-service'
-            }
-        }
-    }
-
-    post {
-        always {
-            archiveArtifacts artifacts: 'backend/target/*.jar, frontend/dist/**',
-                             allowEmptyArchive: true
-        }
-
-        success {
-            echo 'KrishiConnect pipeline completed successfully!'
-        }
-
-        failure {
-            echo 'KrishiConnect pipeline failed. Check Console Output.'
-        }
-    }
+  agent any
+  environment {
+    IMAGE_TAG = "${BUILD_NUMBER}"
+  }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Backend tests') { steps { dir('backend') { sh 'mvn -B clean test' } } }
+    stage('Backend package') { steps { dir('backend') { sh 'mvn -B package -DskipTests' } } }
+    stage('Frontend build') { steps { dir('frontend') { sh 'npm ci || npm install; npm run build' } } }
+    stage('AI service checks') { steps { dir('ai-service') { sh 'python -m compileall app' } } }
+    stage('Docker build') { steps {
+      sh 'docker build -t krishiconnect-backend:${IMAGE_TAG} ./backend'
+      sh 'docker build -t krishiconnect-frontend:${IMAGE_TAG} ./frontend'
+      sh 'docker build -t krishiconnect-ai:${IMAGE_TAG} ./ai-service'
+    } }
+  }
+  post { always { archiveArtifacts artifacts: 'backend/target/*.jar, frontend/dist/**', allowEmptyArchive: true } }
 }

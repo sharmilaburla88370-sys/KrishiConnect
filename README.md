@@ -122,3 +122,30 @@ krishiconnect/
 ├── docker-compose.yml
 └── README.md
 ```
+
+## Digital transport and database-backed advisor (updated)
+
+The Transport workspace now uses Spring Boot REST endpoints and PostgreSQL records instead of notification-only demo buttons:
+
+- `GET /api/transport/bookings` lists saved requests.
+- `POST /api/transport/bookings` creates a request with crop, quantity, pickup and delivery locations, requester and vehicle preference.
+- `PATCH /api/transport/bookings/{id}` updates the delivery stage, transporter name, tracking note and optional transport cost.
+- Supported stages: Requested, Confirmed, Pickup Scheduled, Picked Up, In Transit, Delivered and Cancelled.
+
+The AI Advisor page now calls `POST /api/advisor`. It analyses matching crop listings and buyer offers stored in PostgreSQL and calculates indicative gross/net revenue using the quantity and costs entered by the user. It does not claim to provide live market prices or a guaranteed forecast.
+
+### Important scope note
+Delivery tracking in this version is a digital milestone/status workflow updated by a transporter or admin. It is **not live GPS tracking**, automatic vehicle location, payment settlement, or a third-party logistics integration. Those require external provider/API credentials and additional deployment work.
+
+### API smoke tests
+After the Docker services are running, the backend is exposed on `http://localhost:8081`:
+
+```powershell
+Invoke-RestMethod http://localhost:8081/api/health
+Invoke-RestMethod http://localhost:8081/api/transport/bookings
+
+$advisor = @{ crop = 'Paddy'; quantity = 10; productionCost = 5000; transportCost = 1000 } | ConvertTo-Json
+Invoke-RestMethod -Uri http://localhost:8081/api/advisor -Method Post -ContentType 'application/json' -Body $advisor
+```
+
+Create a transport request from the Transport page in the app; it will be stored in PostgreSQL and remain after application restarts as long as the database volume is retained.
