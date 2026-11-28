@@ -1,0 +1,73 @@
+KRISHICONNECT PROJECT
+INSTALLATION AND EXECUTION STEPS
+
+GITHUB REPOSITORY:
+https://github.com/sharmilaburla88370-sys/KrishiConnect
+
+1. SOFTWARE REQUIREMENTS
+- Windows 10 or Windows 11
+- Docker Desktop
+- Git
+- Internet connection
+
+2. DOWNLOAD SOURCE CODE
+- Open the GitHub repository.
+- Click the Code button.
+- Select Download ZIP.
+- Extract the downloaded ZIP file.
+- Open the extracted KrishiConnect project folder.
+
+Alternatively, clone using Git:
+
+git clone https://github.com/sharmilaburla88370-sys/KrishiConnect.git
+
+3. CONFIGURATION
+- Open Docker Desktop and wait until Docker Engine is running.
+- Open PowerShell in the main KrishiConnect project folder.
+- Create the local environment file using:
+
+Copy-Item .env.example .env
+
+- Keep your actual environment variables and passwords in .env.
+- Never upload .env to GitHub.
+
+4. BUILD AND RUN THE APPLICATION
+
+Run this command from the main project folder:
+
+docker compose up --build
+
+Wait for the containers to build and start.
+
+5. ACCESS THE APPLICATION
+
+Frontend:
+http://localhost:5173
+
+Backend:
+http://localhost:8081
+
+AI Service API documentation:
+http://localhost:8000/docs
+
+6. STOP THE APPLICATION
+
+Press Ctrl + C in the PowerShell window.
+
+To stop and remove the containers, run:
+
+docker compose down
+
+7. PROJECT DOCUMENTATION
+
+Project Report:
+PROJECT_REPORT.pdf
+
+Installation Instructions:
+INSTALLATION_STEPS.txt
+
+Source Code:
+https://github.com/sharmilaburla88370-sys/KrishiConnect
+
+NOTE:
+Make sure Docker Desktop is running before starting the application. Use the .env.example file as a template and configure local environment variables if required.
